@@ -1,0 +1,12 @@
+# تنظیمات Supabase CLI برای توابع سمت سرور
+project_id = "nojavan-shokoofa"
+
+# ثبت‌نام عمومی و بازیابی رمز بدون ورود قابل فراخوانی هستند (بررسی‌ها داخل خود تابع انجام می‌شود)
+[functions.register-student]
+verify_jwt = false
+
+[functions.password-reset]
+verify_jwt = false
+
+[functions.admin-users]
+verify_jwt = true

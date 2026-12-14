@@ -1,0 +1,488 @@
+@import "tailwindcss";
+
+/*
+ * سامانه طراحی نوجوان شکوفا
+ * - پس‌زمینه کرم، رنگ اصلی سبزآبی (تیل). رنگ‌های آبی، بنفش و نیلی به خانواده تیل برگردانده شده‌اند تا صفحه رنگارنگ و شلوغ نباشد.
+ *   سه رنگ وضعیت باقی می‌ماند: سبز (درست)، زرد (در انتظار)، قرمز (نیاز به اقدام).
+ * - کوچک‌ترین متن ۱۲ پیکسل (قبلاً تا ۹ پیکسل)
+ */
+@theme {
+  /* پس‌زمینه‌های خنثی با ته‌رنگ نعنایی (مطابق طرح مرجع) */
+  --color-slate-50: #f4faf6;
+  --color-slate-100: #e9f4ee;
+  --color-slate-200: #d9ebe1;
+
+  /* رنگ اصلی: سبز زمردی (جایگزین تیل) */
+  --color-teal-50: #effaf4;  --color-teal-100: #d6f2e2; --color-teal-200: #ade4c7; --color-teal-300: #78cfa5;
+  --color-teal-400: #3fb683; --color-teal-500: #1f9e69; --color-teal-600: #138556; --color-teal-700: #0f7049;
+  --color-teal-800: #0d5c3d; --color-teal-900: #0b4b33; --color-teal-950: #052a1c;
+  --color-sky-50: #effaf4;  --color-sky-100: #d6f2e2; --color-sky-200: #ade4c7; --color-sky-300: #78cfa5;
+  --color-sky-400: #3fb683; --color-sky-500: #1f9e69; --color-sky-600: #138556; --color-sky-700: #0f7049;
+  --color-sky-800: #0d5c3d; --color-sky-900: #0b4b33; --color-sky-950: #052a1c;
+
+  --color-blue-50: #effaf4;  --color-blue-100: #d6f2e2; --color-blue-200: #ade4c7; --color-blue-300: #78cfa5;
+  --color-blue-400: #3fb683; --color-blue-500: #1f9e69; --color-blue-600: #138556; --color-blue-700: #0f7049;
+  --color-blue-800: #0d5c3d; --color-blue-900: #0b4b33; --color-blue-950: #052a1c;
+  --color-indigo-50: #f0fdfa;  --color-indigo-100: #ccfbf1;  --color-indigo-200: #99f6e4;  --color-indigo-300: #5eead4;
+  --color-indigo-400: #2dd4bf; --color-indigo-500: #14b8a6;  --color-indigo-600: #0d9488;  --color-indigo-700: #0f766e;
+  --color-indigo-800: #115e59; --color-indigo-900: #134e4a;  --color-indigo-950: #042f2e;
+  --color-purple-50: #f0fdfa;  --color-purple-100: #ccfbf1;  --color-purple-200: #99f6e4;  --color-purple-300: #5eead4;
+  --color-purple-400: #2dd4bf; --color-purple-500: #14b8a6;  --color-purple-600: #0d9488;  --color-purple-700: #0f766e;
+  --color-purple-800: #115e59; --color-purple-900: #134e4a;  --color-purple-950: #042f2e;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.6;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.7;
+}
+
+
+/*
+ * قلم نیکان: فایل‌های قلم را در پوشه public/fonts بگذارید (نام‌ها پایین آمده).
+ * تا وقتی فایل‌ها نباشند، خودکار وزیرمتن نمایش داده می‌شود.
+ */
+@font-face { font-family: 'Nikan'; src: url('/fonts/Nikan-Light.woff2') format('woff2'), url('/fonts/Nikan-Light.ttf') format('truetype'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Nikan'; src: url('/fonts/Nikan-Regular.woff2') format('woff2'), url('/fonts/Nikan-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Nikan'; src: url('/fonts/Nikan-Medium.woff2') format('woff2'), url('/fonts/Nikan-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Nikan'; src: url('/fonts/Nikan-Bold.woff2') format('woff2'), url('/fonts/Nikan-Bold.ttf') format('truetype'); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: 'Nikan'; src: url('/fonts/Nikan-Black.woff2') format('woff2'), url('/fonts/Nikan-Black.ttf') format('truetype'), url('/fonts/Nikan-Bold.woff2') format('woff2'); font-weight: 800 900; font-display: swap; }
+
+@layer base {
+  :root {
+    --brand-bg: #f6fbf8;
+    --brand-line: #e3efe8;
+    --brand-hero: #e6f6ed;
+    --brand-glow: rgba(31, 158, 105, 0.11);
+    --brand-shadow: rgba(13, 92, 61, 0.18);
+    --brand-gold: #e9b949;
+    --font-current: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  html {
+    font-size: 16px;
+    direction: rtl;
+    text-align: right;
+  }
+
+  /* قلم انتخابی کاربر (از فهرست قلم‌ها، با متغیر --app-font) */
+  html, body {
+    font-family: var(--app-font, 'Vazirmatn', system-ui, sans-serif) !important;
+  }
+
+  /* Font Size Scaling */
+  html[data-font-size="normal"] {
+    font-size: 16px !important;
+  }
+  html[data-font-size="medium"] {
+    font-size: 17.5px !important;
+  }
+  html[data-font-size="large"] {
+    font-size: 19px !important;
+  }
+  html[data-font-size="xlarge"] {
+    font-size: 20.5px !important;
+  }
+
+  body {
+    font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Support for crisp tabular numerals in Persian numbers */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Dark Mode Styling Overrides */
+  html.dark body {
+    background-color: #0b1120 !important;
+    color: #f1f5f9 !important;
+  }
+
+  html.dark .bg-slate-50 {
+    background-color: #0f172a !important;
+  }
+
+  html.dark .bg-white {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+  }
+
+  html.dark .border-slate-200,
+  html.dark .border-slate-100 {
+    border-color: #334155 !important;
+  }
+
+  html.dark .text-slate-900 {
+    color: #f8fafc !important;
+  }
+
+  html.dark .text-slate-800 {
+    color: #f1f5f9 !important;
+  }
+
+  html.dark .text-slate-700 {
+    color: #e2e8f0 !important;
+  }
+
+  html.dark .text-slate-600 {
+    color: #cbd5e1 !important;
+  }
+
+  html.dark .text-slate-500 {
+    color: #94a3b8 !important;
+  }
+
+  html.dark .hover\:bg-slate-50:hover {
+    background-color: #334155 !important;
+  }
+
+  html.dark .hover\:bg-slate-100:hover {
+    background-color: #334155 !important;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .no-print,
+  aside,
+  header {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  /* قالب اصلی برنامه (min-h-screen و overflow-hidden) نباید باعث صفحه خالی یا بریده‌شدن شود */
+  .min-h-screen,
+  .h-screen {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  main,
+  .overflow-hidden,
+  .overflow-y-auto,
+  .overflow-auto,
+  .overflow-x-auto {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  * {
+    box-shadow: none !important;
+  }
+  .sticky,
+  .fixed {
+    position: static !important;
+  }
+  table {
+    break-inside: auto;
+  }
+  tr {
+    break-inside: avoid;
+  }
+}
+
+/* حالت ویرایش درجای متن‌ها (مدیر فنی) */
+body.text-edit-mode * {
+  cursor: text !important;
+}
+body.text-edit-mode *:not([data-no-override]):not([data-no-override] *):hover {
+  outline: 1.5px dashed var(--color-teal-700);
+  outline-offset: 2px;
+  background-color: rgba(20, 184, 166, 0.07);
+}
+
+/* بهبود تجربه روی گوشی و حالت نصب‌شده */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  overscroll-behavior-y: none;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* پنجره‌های بازشو: اگر روی گوشی بلند باشند داخل خودشان اسکرول می‌شوند
+   تا دکمه‌ی ثبت و انصراف هرگز از کادر بیرون نزنند */
+.fixed.inset-0.justify-center > div:first-child {
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.fixed.inset-0.justify-center {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+
+/* فونت‌های گواهی؛ در صورت نصب/بارگذاری نسخه مجاز فونت روی دستگاه استفاده می‌شوند. */
+.certificate-document { font-family: "B Nazanin", "B Badr", "Noto Naskh Arabic", Tahoma, sans-serif; }
+.certificate-document [data-certificate-title],
+.certificate-document h2 { font-family: "B Titr", "B Titr Bold", "B Nazanin", Tahoma, sans-serif; }
+.certificate-document p,
+.certificate-document span,
+.certificate-document div { font-family: "B Nazanin", "B Badr", "Noto Naskh Arabic", Tahoma, sans-serif; }
+
+
+/* ---------- خوانایی: هیچ متنی کوچک‌تر از ۱۲ پیکسل نباشد ---------- */
+.text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\] {
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+/* ---------- حس ضربه روی همه دکمه‌ها ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  button, [role="button"], a, summary {
+    transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  button:active:not(:disabled), [role="button"]:active, summary:active {
+    transform: scale(0.96);
+    transition-duration: 70ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* ---------- کاشی سه‌بعدی: با فشار، واقعاً پایین می‌رود ---------- */
+.tap-tile {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 3px 0 0 #e6dccb, 0 10px 18px -12px rgb(17 94 89 / 0.35);
+}
+.tap-tile:active:not(:disabled) {
+  transform: translateY(3px) scale(0.985) !important;
+  box-shadow: 0 0 0 0 #e6dccb, 0 4px 8px -6px rgb(17 94 89 / 0.3);
+}
+.tap, .tap-tile { -webkit-tap-highlight-color: transparent; }
+.tap { position: relative; overflow: hidden; isolation: isolate; }
+
+/* آیکن داخل کاشی: با فشار کوچک و با رها کردن با کمی جهش برمی‌گردد */
+.tap-icon {
+  transition: transform 260ms cubic-bezier(0.34, 1.8, 0.64, 1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -2px 0 rgb(0 0 0 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.35);
+}
+.tap-tile:active .tap-icon, .tap:active .tap-icon {
+  transform: scale(0.84) rotate(-4deg);
+  transition-duration: 80ms;
+}
+
+/* موج از نقطه لمس */
+.tap.is-pressed::after, .tap-tile.is-pressed::after {
+  content: '';
+  position: absolute;
+  left: var(--px, 50%);
+  top: var(--py, 50%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 9999px;
+  background: rgb(20 184 166 / 0.28);
+  pointer-events: none;
+  z-index: -1;
+  animation: tap-ripple 520ms ease-out forwards;
+}
+@keyframes tap-ripple {
+  from { transform: scale(0); opacity: 1; }
+  to { transform: scale(28); opacity: 0; }
+}
+
+/* ورود نرم محتوای صفحه */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter { animation: page-enter 280ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* فاصله امن پایین گوشی (نوار پایین) */
+.safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+
+html.dark .tap-tile { box-shadow: 0 3px 0 0 #0b1120, 0 10px 18px -12px rgb(0 0 0 / 0.6); }
+
+
+/* ===== ظاهر مرجع: پس‌زمینه نعنایی، کارت‌های سفید با سایه نرم ===== */
+html:not(.dark) body {
+  background:
+    radial-gradient(1200px 500px at 100% -10%, var(--brand-glow), transparent 60%),
+    radial-gradient(900px 420px at 0% 110%, var(--brand-glow), transparent 60%),
+    var(--brand-bg);
+  background-attachment: fixed;
+}
+html:not(.dark) .bg-white.border.rounded-xl,
+html:not(.dark) .bg-white.border.rounded-2xl,
+html:not(.dark) .card-soft {
+  border-color: var(--brand-line);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 24px -14px var(--brand-shadow);
+}
+html:not(.dark) .bg-white.border.rounded-xl { border-radius: 1rem; }
+
+/* سربرگ صفحه‌ها با نوار سبز ملایم (مثل طرح) */
+.page-hero {
+  position: relative;
+  /* بدون overflow:hidden تا منوهای باز شونده بریده نشوند */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 120'%3E%3Cg fill='%231f9e69' fill-opacity='.10'%3E%3Cpath d='M30 120C10 90 14 52 52 30c10 34 2 66-22 90z'/%3E%3Cpath d='M70 120c-4-30 10-58 44-70 2 32-14 56-44 70z'/%3E%3Cpath d='M0 70c22-6 44 2 56 24-24 8-44 2-56-24z'/%3E%3C/g%3E%3C/svg%3E") left bottom / 220px 120px no-repeat,
+    linear-gradient(100deg, #ffffff 35%, var(--brand-hero) 100%);
+  border: 1px solid var(--brand-line);
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 24px -16px var(--brand-shadow);
+}
+
+/* کارت بازشونده (نام → مشخصات کامل) */
+.reveal-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+.reveal-body[data-open='true'] { grid-template-rows: 1fr; }
+.reveal-body > div { overflow: hidden; }
+
+/* زیرمنوی کناری */
+.submenu {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+.submenu[data-open='true'] { grid-template-rows: 1fr; }
+.submenu > div { overflow: hidden; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-body, .submenu { transition: none; }
+}
+
+/* کارت نرم: رنگ حاشیه پیش‌فرض (در Tailwind 4 حاشیه بدون رنگ، رنگ متن را می‌گیرد) */
+.card-soft { border-color: var(--brand-line); }
+html.dark .card-soft { border-color: #334155; box-shadow: none; }
+html.dark .page-hero { background: #1e293b; border-color: #334155; }
+
+
+/* سربرگ صفحه‌ها با آیکن (طرح مرجع) */
+.page-hero.has-icon { justify-content: flex-start; column-gap: 1rem; }
+.page-hero.has-icon > .page-icon + div { flex: 1 1 auto; min-width: 0; }
+.page-hero h1 { font-size: 1.15rem; font-weight: 800; color: #0b4b33; }
+@media (min-width: 768px) { .page-hero h1 { font-size: 1.3rem; } }
+.page-hero p { color: #5b6b63; }
+/* دکمه‌های اصلی سربرگ: سبز پررنگ با گوشه گرد */
+.page-hero button.bg-teal-800,
+.page-hero button.bg-emerald-700 {
+  background: linear-gradient(180deg, #158a5a, #0f7049) !important;
+  border-radius: 0.85rem;
+  padding: 0.6rem 1.1rem;
+  box-shadow: 0 8px 18px -10px rgba(15, 112, 73, 0.8);
+}
+html.dark .page-hero { background: #1e293b; }
+
+/* چاپ: پوسته ثابت برنامه نباید صفحه را به یک صفحه نمایش محدود کند */
+@media print {
+  .app-shell, .app-row, .app-main {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+}
+
+/* ---------- کاشی‌های پرشونده: ردیف آخر هیچ‌وقت جای خالی ندارد ---------- */
+.tile-flow { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.tile-flow > * { flex: 1 1 calc((100% - 1.5rem) / 3 - 1px); min-width: 0; }
+@media (min-width: 640px) { .tile-flow > * { flex-basis: calc((100% - 2.25rem) / 4 - 1px); } }
+@media (min-width: 1024px) { .tile-flow > * { flex-basis: calc((100% - 3.75rem) / 6 - 1px); } }
+
+/* ---------- قاب میز کار ---------- */
+.desk-frame {
+  position: relative;
+  border-radius: 1.5rem;
+  padding: 3px;
+  background: linear-gradient(135deg, var(--color-teal-700) 0%, var(--color-teal-400) 35%, var(--brand-gold) 65%, var(--color-teal-700) 100%);
+  box-shadow: 0 14px 30px -18px var(--brand-shadow);
+}
+.desk-inner { border-radius: calc(1.5rem - 3px); background: #fff; overflow: hidden; }
+.desk-head {
+  background:
+    radial-gradient(circle at 12% 0%, rgb(255 255 255 / 0.16) 0 40%, transparent 41%),
+    linear-gradient(120deg, var(--color-teal-800), var(--color-teal-700) 55%, var(--color-teal-600));
+  color: #fff;
+}
+.desk-ornament {
+  height: 6px;
+  background-image: repeating-linear-gradient(90deg, var(--brand-gold) 0 10px, transparent 10px 16px);
+  opacity: 0.9;
+}
+html.dark .desk-inner { background: #0f172a; }
+
+/* ================= پوسته‌های رنگی (انتخاب در پروفایل ← تنظیمات) ================= */
+html[data-theme='firoozeh'] {
+  --color-teal-50: #eff6f7; --color-teal-100: #d9ebec; --color-teal-200: #b4d8da; --color-teal-300: #85c0c2; --color-teal-400: #56a7ab; --color-teal-500: #309498; --color-teal-600: #14858a; --color-teal-700: #117074; --color-teal-800: #0e5d61; --color-teal-900: #0b4c4f; --color-teal-950: #072d2f;
+  --color-sky-50: #eff6f7; --color-sky-100: #d9ebec; --color-sky-200: #b4d8da; --color-sky-300: #85c0c2; --color-sky-400: #56a7ab; --color-sky-500: #309498; --color-sky-600: #14858a; --color-sky-700: #117074; --color-sky-800: #0e5d61; --color-sky-900: #0b4c4f; --color-sky-950: #072d2f;
+  --color-blue-50: #eff6f7; --color-blue-100: #d9ebec; --color-blue-200: #b4d8da; --color-blue-300: #85c0c2; --color-blue-400: #56a7ab; --color-blue-500: #309498; --color-blue-600: #14858a; --color-blue-700: #117074; --color-blue-800: #0e5d61; --color-blue-900: #0b4c4f; --color-blue-950: #072d2f;
+  --color-indigo-50: #eff6f7; --color-indigo-100: #d9ebec; --color-indigo-200: #b4d8da; --color-indigo-300: #85c0c2; --color-indigo-400: #56a7ab; --color-indigo-500: #309498; --color-indigo-600: #14858a; --color-indigo-700: #117074; --color-indigo-800: #0e5d61; --color-indigo-900: #0b4c4f; --color-indigo-950: #072d2f;
+  --color-purple-50: #eff6f7; --color-purple-100: #d9ebec; --color-purple-200: #b4d8da; --color-purple-300: #85c0c2; --color-purple-400: #56a7ab; --color-purple-500: #309498; --color-purple-600: #14858a; --color-purple-700: #117074; --color-purple-800: #0e5d61; --color-purple-900: #0b4c4f; --color-purple-950: #072d2f;
+  --color-slate-50: #faf6ec; --color-slate-100: #f2ecdc; --color-slate-200: #e6dcc3;
+  --brand-bg: #fbf8f1; --brand-line: #eee6d5; --brand-hero: #d9ebec;
+  --brand-glow: rgba(20, 133, 138, 0.10); --brand-shadow: rgba(20, 133, 138, 0.20); --brand-gold: #c9a227;
+}
+html[data-theme='lajvard'] {
+  --color-teal-50: #f0f3f9; --color-teal-100: #dce3f1; --color-teal-200: #b9c8e3; --color-teal-300: #8da5d1; --color-teal-400: #6182bf; --color-teal-500: #3e67b1; --color-teal-600: #2452a6; --color-teal-700: #1e458b; --color-teal-800: #193974; --color-teal-900: #152f5f; --color-teal-950: #0c1c38;
+  --color-sky-50: #f0f3f9; --color-sky-100: #dce3f1; --color-sky-200: #b9c8e3; --color-sky-300: #8da5d1; --color-sky-400: #6182bf; --color-sky-500: #3e67b1; --color-sky-600: #2452a6; --color-sky-700: #1e458b; --color-sky-800: #193974; --color-sky-900: #152f5f; --color-sky-950: #0c1c38;
+  --color-blue-50: #f0f3f9; --color-blue-100: #dce3f1; --color-blue-200: #b9c8e3; --color-blue-300: #8da5d1; --color-blue-400: #6182bf; --color-blue-500: #3e67b1; --color-blue-600: #2452a6; --color-blue-700: #1e458b; --color-blue-800: #193974; --color-blue-900: #152f5f; --color-blue-950: #0c1c38;
+  --color-indigo-50: #f0f3f9; --color-indigo-100: #dce3f1; --color-indigo-200: #b9c8e3; --color-indigo-300: #8da5d1; --color-indigo-400: #6182bf; --color-indigo-500: #3e67b1; --color-indigo-600: #2452a6; --color-indigo-700: #1e458b; --color-indigo-800: #193974; --color-indigo-900: #152f5f; --color-indigo-950: #0c1c38;
+  --color-purple-50: #f0f3f9; --color-purple-100: #dce3f1; --color-purple-200: #b9c8e3; --color-purple-300: #8da5d1; --color-purple-400: #6182bf; --color-purple-500: #3e67b1; --color-purple-600: #2452a6; --color-purple-700: #1e458b; --color-purple-800: #193974; --color-purple-900: #152f5f; --color-purple-950: #0c1c38;
+  --color-slate-50: #f4f7fc; --color-slate-100: #e8eef8; --color-slate-200: #d6e0f0;
+  --brand-bg: #f7f9fd; --brand-line: #e2e9f4; --brand-hero: #dce3f1;
+  --brand-glow: rgba(36, 82, 166, 0.10); --brand-shadow: rgba(36, 82, 166, 0.20); --brand-gold: #d4a72c;
+}
+html[data-theme='shab'] {
+  --color-teal-50: #f3f1f9; --color-teal-100: #e5e0f1; --color-teal-200: #cac1e3; --color-teal-300: #a99bd1; --color-teal-400: #8874bf; --color-teal-500: #6e55b1; --color-teal-600: #5a3ea6; --color-teal-700: #4c348b; --color-teal-800: #3f2b74; --color-teal-900: #33235f; --color-teal-950: #1f1538;
+  --color-sky-50: #f3f1f9; --color-sky-100: #e5e0f1; --color-sky-200: #cac1e3; --color-sky-300: #a99bd1; --color-sky-400: #8874bf; --color-sky-500: #6e55b1; --color-sky-600: #5a3ea6; --color-sky-700: #4c348b; --color-sky-800: #3f2b74; --color-sky-900: #33235f; --color-sky-950: #1f1538;
+  --color-blue-50: #f3f1f9; --color-blue-100: #e5e0f1; --color-blue-200: #cac1e3; --color-blue-300: #a99bd1; --color-blue-400: #8874bf; --color-blue-500: #6e55b1; --color-blue-600: #5a3ea6; --color-blue-700: #4c348b; --color-blue-800: #3f2b74; --color-blue-900: #33235f; --color-blue-950: #1f1538;
+  --color-indigo-50: #f3f1f9; --color-indigo-100: #e5e0f1; --color-indigo-200: #cac1e3; --color-indigo-300: #a99bd1; --color-indigo-400: #8874bf; --color-indigo-500: #6e55b1; --color-indigo-600: #5a3ea6; --color-indigo-700: #4c348b; --color-indigo-800: #3f2b74; --color-indigo-900: #33235f; --color-indigo-950: #1f1538;
+  --color-purple-50: #f3f1f9; --color-purple-100: #e5e0f1; --color-purple-200: #cac1e3; --color-purple-300: #a99bd1; --color-purple-400: #8874bf; --color-purple-500: #6e55b1; --color-purple-600: #5a3ea6; --color-purple-700: #4c348b; --color-purple-800: #3f2b74; --color-purple-900: #33235f; --color-purple-950: #1f1538;
+  --color-slate-50: #f7f5fc; --color-slate-100: #eeeaf8; --color-slate-200: #e0d9f0;
+  --brand-bg: #f9f8fd; --brand-line: #e9e4f4; --brand-hero: #e5e0f1;
+  --brand-glow: rgba(90, 62, 166, 0.10); --brand-shadow: rgba(90, 62, 166, 0.20); --brand-gold: #e0b54a;
+}
+html[data-theme='anar'] {
+  --color-teal-50: #f9f0f2; --color-teal-100: #f1dce0; --color-teal-200: #e3b9c2; --color-teal-300: #d28d9b; --color-teal-400: #c06175; --color-teal-500: #b23e56; --color-teal-600: #a8243f; --color-teal-700: #8d1e35; --color-teal-800: #76192c; --color-teal-900: #601524; --color-teal-950: #390c15;
+  --color-sky-50: #f9f0f2; --color-sky-100: #f1dce0; --color-sky-200: #e3b9c2; --color-sky-300: #d28d9b; --color-sky-400: #c06175; --color-sky-500: #b23e56; --color-sky-600: #a8243f; --color-sky-700: #8d1e35; --color-sky-800: #76192c; --color-sky-900: #601524; --color-sky-950: #390c15;
+  --color-blue-50: #f9f0f2; --color-blue-100: #f1dce0; --color-blue-200: #e3b9c2; --color-blue-300: #d28d9b; --color-blue-400: #c06175; --color-blue-500: #b23e56; --color-blue-600: #a8243f; --color-blue-700: #8d1e35; --color-blue-800: #76192c; --color-blue-900: #601524; --color-blue-950: #390c15;
+  --color-indigo-50: #f9f0f2; --color-indigo-100: #f1dce0; --color-indigo-200: #e3b9c2; --color-indigo-300: #d28d9b; --color-indigo-400: #c06175; --color-indigo-500: #b23e56; --color-indigo-600: #a8243f; --color-indigo-700: #8d1e35; --color-indigo-800: #76192c; --color-indigo-900: #601524; --color-indigo-950: #390c15;
+  --color-purple-50: #f9f0f2; --color-purple-100: #f1dce0; --color-purple-200: #e3b9c2; --color-purple-300: #d28d9b; --color-purple-400: #c06175; --color-purple-500: #b23e56; --color-purple-600: #a8243f; --color-purple-700: #8d1e35; --color-purple-800: #76192c; --color-purple-900: #601524; --color-purple-950: #390c15;
+  --color-slate-50: #fcf6f5; --color-slate-100: #f7e9ea; --color-slate-200: #eed6d8;
+  --brand-bg: #fdf8f8; --brand-line: #f3e2e4; --brand-hero: #f1dce0;
+  --brand-glow: rgba(168, 36, 63, 0.10); --brand-shadow: rgba(168, 36, 63, 0.20); --brand-gold: #d9a43a;
+}
+html[data-theme='kavir'] {
+  --color-teal-50: #f8f3f0; --color-teal-100: #efe5dd; --color-teal-200: #dfcaba; --color-teal-300: #caa98f; --color-teal-400: #b68864; --color-teal-500: #a66e42; --color-teal-600: #9a5a28; --color-teal-700: #814c22; --color-teal-800: #6c3f1c; --color-teal-900: #583317; --color-teal-950: #341f0e;
+  --color-sky-50: #f8f3f0; --color-sky-100: #efe5dd; --color-sky-200: #dfcaba; --color-sky-300: #caa98f; --color-sky-400: #b68864; --color-sky-500: #a66e42; --color-sky-600: #9a5a28; --color-sky-700: #814c22; --color-sky-800: #6c3f1c; --color-sky-900: #583317; --color-sky-950: #341f0e;
+  --color-blue-50: #f8f3f0; --color-blue-100: #efe5dd; --color-blue-200: #dfcaba; --color-blue-300: #caa98f; --color-blue-400: #b68864; --color-blue-500: #a66e42; --color-blue-600: #9a5a28; --color-blue-700: #814c22; --color-blue-800: #6c3f1c; --color-blue-900: #583317; --color-blue-950: #341f0e;
+  --color-indigo-50: #f8f3f0; --color-indigo-100: #efe5dd; --color-indigo-200: #dfcaba; --color-indigo-300: #caa98f; --color-indigo-400: #b68864; --color-indigo-500: #a66e42; --color-indigo-600: #9a5a28; --color-indigo-700: #814c22; --color-indigo-800: #6c3f1c; --color-indigo-900: #583317; --color-indigo-950: #341f0e;
+  --color-purple-50: #f8f3f0; --color-purple-100: #efe5dd; --color-purple-200: #dfcaba; --color-purple-300: #caa98f; --color-purple-400: #b68864; --color-purple-500: #a66e42; --color-purple-600: #9a5a28; --color-purple-700: #814c22; --color-purple-800: #6c3f1c; --color-purple-900: #583317; --color-purple-950: #341f0e;
+  --color-slate-50: #fbf6ef; --color-slate-100: #f4eadb; --color-slate-200: #e8d8bf;
+  --brand-bg: #fcf8f3; --brand-line: #efe4d2; --brand-hero: #efe5dd;
+  --brand-glow: rgba(154, 90, 40, 0.10); --brand-shadow: rgba(154, 90, 40, 0.20); --brand-gold: #c99a3a;
+}
