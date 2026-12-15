@@ -49,7 +49,6 @@ export const OrgStructureView: React.FC = () => {
   // Form state
   const [title, setTitle] = useState('');
   const [type, setType] = useState<OrgNodeType>('unit');
-  const [parentId, setParentId] = useState<string>('node_branch');
   const [managerName, setManagerName] = useState('');
   const [province, setProvince] = useState(DEFAULT_PROVINCE);
   const [city, setCity] = useState(DEFAULT_CITY);
@@ -66,13 +65,25 @@ export const OrgStructureView: React.FC = () => {
   const [mgrTempPass, setMgrTempPass] = useState('');
   const [formError, setFormError] = useState('');
 
-  // تعریف، ویرایش و حذف واحد و تعیین مدیر آن فقط وظیفه‌ی مسئول شاخه دانش‌آموزی است
-  const canManage = currentUser.role === 'branch_lead';
+  // واحدها و مدیرانشان را مسئول شاخه دانش‌آموزی تعریف می‌کند؛
+  // معاونت اجتماعی فقط دو بخش بالایی (معاونت و شاخه) را تعریف/ویرایش می‌کند
+  const isDeputy = currentUser.role === 'social_deputy';
+  const canManage = currentUser.role === 'branch_lead' || isDeputy;
+  const canEditNode = (n: OrgNode) => currentUser.role === 'branch_lead' || (isDeputy && n.type !== 'unit');
+
+  // ساختار ثابت: معاونت اجتماعی ← شاخه دانش‌آموزی ← واحدها؛ بالادست خودکار تعیین می‌شود
+  const deputyNode = orgNodes.find((n) => n.type === 'deputy');
+  const branchNode = orgNodes.find((n) => n.type === 'branch');
+  const autoParentId = (t: OrgNodeType): string | null =>
+    t === 'unit' ? branchNode?.id || null : t === 'branch' ? deputyNode?.id || null : null;
+  // معاونت و شاخه هر کدام فقط یکی‌اند؛ هنگام ویرایش نوع عوض نمی‌شود
+  // ترتیب ساخت: اول معاونت، بعد شاخه، بعد واحدها
+  const newNodeType: OrgNodeType | null = !deputyNode ? 'deputy' : !branchNode ? 'branch' : isDeputy ? null : 'unit';
+  const typeChoices: OrgNodeType[] = editingNode ? [editingNode.type] : newNodeType ? [newNodeType] : [];
 
   const handleOpenAdd = () => {
     setTitle('');
-    setType('unit');
-    setParentId(orgNodes[1]?.id || '');
+    setType(newNodeType || 'unit');
     setManagerName('');
     setProvince(DEFAULT_PROVINCE);
     setCity(DEFAULT_CITY);
@@ -95,7 +106,6 @@ export const OrgStructureView: React.FC = () => {
     setEditingNode(node);
     setTitle(node.title);
     setType(node.type);
-    setParentId(node.parentId || '');
     setManagerName(node.managerName || '');
     setProvince(node.province || '');
     setCity(node.city || '');
@@ -120,7 +130,7 @@ export const OrgStructureView: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !canManage) return;
+    if (!title.trim() || !canManage || (editingNode && !canEditNode(editingNode))) return;
     setFormError('');
 
     const isUnit = type === 'unit';
@@ -160,7 +170,7 @@ export const OrgStructureView: React.FC = () => {
       updateOrgNode(editingNode.id, {
         title,
         type,
-        parentId: parentId || null,
+        parentId: autoParentId(type),
         managerId: newManagerId ?? editingNode.managerId,
         managerName: newManagerId ? newManagerName : isUnit ? editingNode.managerName : managerName,
         province,
@@ -184,7 +194,7 @@ export const OrgStructureView: React.FC = () => {
       const node = addOrgNode({
         title,
         type,
-        parentId: parentId || null,
+        parentId: autoParentId(type),
         managerId: newManagerId,
         managerName: newManagerName,
         province,
@@ -227,7 +237,7 @@ export const OrgStructureView: React.FC = () => {
   };
 
   const typeLabels: Record<OrgNodeType, string> = {
-    deputy: 'نهاد بالادستی / معاونت',
+    deputy: 'معاونت اجتماعی',
     branch: 'شاخه دانش‌آموزی',
     zone: 'حوزه / لایه منطقه‌ای',
     unit: 'واحد اجرایی تربیتی',
@@ -301,7 +311,7 @@ export const OrgStructureView: React.FC = () => {
                   </DetailRow>
                 )}
                 {node.notes && <p className="bg-slate-50 p-2 rounded-lg border border-slate-100">{node.notes}</p>}
-                {canManage && (
+                {canEditNode(node) && (
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
                     <button onClick={() => handleOpenEdit(node)} className="tap inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-50 text-teal-800 font-bold hover:bg-teal-100">
                       <Edit2 className="w-3.5 h-3.5" />
@@ -338,17 +348,17 @@ export const OrgStructureView: React.FC = () => {
         <div>
           <h1 className="text-lg font-bold text-slate-900">ساختار سازمانی و مدیریت واحدها</h1>
           <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-            تعریف انعطاف‌پذیر لایه‌های حاکمیتی، حوزه‌ها و واحدهای اجرایی با تفکیک اطلاعات جغرافیایی.
+            معاونت اجتماعی ← شاخه دانش‌آموزی ← واحدهای اجرایی تربیتی (هر واحد با مدیر خودش).
           </p>
         </div>
 
-        {canManage && (
+        {canManage && newNodeType && (
           <button
             onClick={handleOpenAdd}
             className="flex items-center gap-2 px-4 py-2 bg-teal-800 text-white rounded-lg text-xs font-semibold hover:bg-teal-700 transition-colors shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            افزودن واحد یا بخش سازمانی
+            {newNodeType === 'deputy' ? 'تعریف معاونت اجتماعی' : newNodeType === 'branch' ? 'تعریف شاخه دانش‌آموزی' : 'افزودن واحد اجرایی'}
           </button>
         )}
       </div>
@@ -385,38 +395,26 @@ export const OrgStructureView: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">نوع گره سازمانی</label>
-                  <select
-                    value={type}
-                    onChange={(e) => setType(e.target.value as OrgNodeType)}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-teal-700 bg-white"
-                  >
-                    <option value="deputy">معاونت اجتماعی</option>
-                    <option value="branch">شاخه دانش‌آموزی</option>
-                    <option value="zone">حوزه / منطقه میانی</option>
-                    <option value="unit">واحد اجرایی تربیتی</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">بخش بالادست</label>
-                  <select
-                    value={parentId}
-                    onChange={(e) => setParentId(e.target.value)}
-                    className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-teal-700 bg-white"
-                  >
-                    <option value="">بدون بالادست (بالاترین سطح)</option>
-                    {orgNodes
-                      .filter((n) => !editingNode || n.id !== editingNode.id)
-                      .map((n) => (
-                        <option key={n.id} value={n.id}>
-                          {n.title} ({typeLabels[n.type]})
-                        </option>
-                      ))}
-                  </select>
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">نوع بخش سازمانی</label>
+                <select
+                  value={type}
+                  onChange={(e) => setType(e.target.value as OrgNodeType)}
+                  className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-teal-700 bg-white"
+                >
+                  {typeChoices.map((t) => (
+                    <option key={t} value={t}>
+                      {typeLabels[t]}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  {type === 'unit'
+                    ? `زیر نظر ${branchNode?.title || 'شاخه دانش‌آموزی'}`
+                    : type === 'branch'
+                      ? `زیر نظر ${deputyNode?.title || 'معاونت اجتماعی'}`
+                      : 'بالاترین سطح سازمان'}
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
