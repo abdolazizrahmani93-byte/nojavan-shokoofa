@@ -4,7 +4,7 @@
  */
 
 import { ExpandableCard, DetailRow } from '../components/common/DrillDown';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { PageIcon } from '../components/common/PageKit';
 import { useAppStore } from '../store';
 import { SelectWithOther } from '../components/common/SelectWithOther';
@@ -38,6 +38,8 @@ export const OrgStructureView: React.FC = () => {
     updateUserProfile,
     optionLists,
     users,
+    deleteUserAccount,
+    syncStatus,
     students,
     classes,
   } = useAppStore();
@@ -65,11 +67,13 @@ export const OrgStructureView: React.FC = () => {
   const [mgrTempPass, setMgrTempPass] = useState('');
   const [formError, setFormError] = useState('');
 
-  // واحدها و مدیرانشان را مسئول شاخه دانش‌آموزی تعریف می‌کند؛
-  // معاونت اجتماعی فقط دو بخش بالایی (معاونت و شاخه) را تعریف/ویرایش می‌کند
+  // سلسله‌مراتب: مسئول فنی ← معاونت اجتماعی ← مسئول شاخه دانش‌آموزی ← مدیران واحد
+  // معاونت اجتماعی: نام معاونت و شاخه را ویرایش و مسئول شاخه را تعیین می‌کند
+  // مسئول شاخه: واحدها و مدیرانشان را تعریف، تغییر یا حذف می‌کند
   const isDeputy = currentUser.role === 'social_deputy';
-  const canManage = currentUser.role === 'branch_lead' || isDeputy;
-  const canEditNode = (n: OrgNode) => currentUser.role === 'branch_lead' || (isDeputy && n.type !== 'unit');
+  const isBranchLead = currentUser.role === 'branch_lead';
+  const canManage = isBranchLead || isDeputy;
+  const canEditNode = (n: OrgNode) => (isBranchLead && n.type === 'unit') || (isDeputy && n.type !== 'unit');
 
   // ساختار ثابت: معاونت اجتماعی ← شاخه دانش‌آموزی ← واحدها؛ بالادست خودکار تعیین می‌شود
   const deputyNode = orgNodes.find((n) => n.type === 'deputy');
@@ -78,7 +82,45 @@ export const OrgStructureView: React.FC = () => {
     t === 'unit' ? branchNode?.id || null : t === 'branch' ? deputyNode?.id || null : null;
   // معاونت و شاخه هر کدام فقط یکی‌اند؛ هنگام ویرایش نوع عوض نمی‌شود
   // ترتیب ساخت: اول معاونت، بعد شاخه، بعد واحدها
-  const newNodeType: OrgNodeType | null = !deputyNode ? 'deputy' : !branchNode ? 'branch' : isDeputy ? null : 'unit';
+  const newNodeType: OrgNodeType | null = isBranchLead && branchNode ? 'unit' : null;
+
+  // دو بخش بالایی ساختار ثابت‌اند و اگر وجود نداشته باشند خودکار ساخته می‌شوند
+  const seeded = useRef(false);
+  useEffect(() => {
+    // فقط پس از دریافت کامل اطلاعات از سرور (تا گره تکراری ساخته نشود)
+    if (seeded.current || !canManage || !syncStatus.lastSyncAt) return;
+    if (deputyNode && branchNode) return;
+    seeded.current = true;
+    const deputy =
+      deputyNode ||
+      addOrgNode({
+        title: 'معاونت اجتماعی',
+        type: 'deputy',
+        parentId: null,
+        managerId: isDeputy ? currentUser.id : undefined,
+        managerName: isDeputy ? currentUser.fullName : '',
+        province: DEFAULT_PROVINCE,
+        city: DEFAULT_CITY,
+        studentCount: 0,
+        classesCount: 0,
+        active: true,
+      });
+    if (!branchNode) {
+      addOrgNode({
+        title: 'شاخه دانش‌آموزی',
+        type: 'branch',
+        parentId: deputy.id,
+        managerId: isBranchLead ? currentUser.id : undefined,
+        managerName: isBranchLead ? currentUser.fullName : '',
+        province: DEFAULT_PROVINCE,
+        city: DEFAULT_CITY,
+        studentCount: 0,
+        classesCount: 0,
+        active: true,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canManage, deputyNode, branchNode, syncStatus.lastSyncAt]);
   const typeChoices: OrgNodeType[] = editingNode ? [editingNode.type] : newNodeType ? [newNodeType] : [];
 
   const handleOpenAdd = () => {
@@ -294,6 +336,36 @@ export const OrgStructureView: React.FC = () => {
                     </span>
                   </DetailRow>
                 )}
+                {isBranchLead && node.type === 'unit' && node.managerId && (() => {
+                  const mgr = users.find((u) => u.id === node.managerId);
+                  if (!mgr) return null;
+                  const active = mgr.status === 'active';
+                  return (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] text-slate-500">حساب مدیر: {active ? 'فعال' : 'غیرفعال'}</span>
+                      <button
+                        onClick={async () => {
+                          const r = await updateUserProfile(mgr.id, { status: active ? 'inactive' : 'active' });
+                          if (!r.success) alert(r.message);
+                        }}
+                        className={`tap px-2 py-1 rounded-lg text-[11px] font-bold ${active ? 'text-rose-700 hover:bg-rose-50' : 'text-emerald-700 hover:bg-emerald-50'}`}
+                      >
+                        {active ? 'غیرفعال کردن مدیر' : 'فعال کردن مدیر'}
+                      </button>
+                      <button
+                        onClick={async () => {
+                          if (!confirm(`حساب مدیر «${mgr.fullName}» به‌طور کامل حذف شود؟ این کار برگشت‌پذیر نیست.`)) return;
+                          const r = await deleteUserAccount(mgr.id);
+                          if (!r.success) return alert(r.message);
+                          updateOrgNode(node.id, { managerId: undefined, managerName: '' });
+                        }}
+                        className="tap px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700"
+                      >
+                        حذف حساب مدیر
+                      </button>
+                    </div>
+                  );
+                })()}
                 {(node.province || node.city) && (
                   <DetailRow label="موقعیت">
                     <span className="inline-flex items-center gap-1">
@@ -358,7 +430,7 @@ export const OrgStructureView: React.FC = () => {
             className="flex items-center gap-2 px-4 py-2 bg-teal-800 text-white rounded-lg text-xs font-semibold hover:bg-teal-700 transition-colors shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            {newNodeType === 'deputy' ? 'تعریف معاونت اجتماعی' : newNodeType === 'branch' ? 'تعریف شاخه دانش‌آموزی' : 'افزودن واحد اجرایی'}
+            افزودن واحد اجرایی
           </button>
         )}
       </div>

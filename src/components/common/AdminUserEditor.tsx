@@ -33,7 +33,7 @@ export const AdminUserEditor: React.FC<Props> = ({ user, onClose }) => {
   const isSelf = user?.id === currentUser.id;
 
   const [fullName, setFullName] = useState(user?.fullName || '');
-  const [role, setRole] = useState<UserRole>(user?.role || 'coach');
+  const [role, setRole] = useState<UserRole>(user?.role || 'social_deputy');
   const [unitId, setUnitId] = useState(user?.unitId || '');
   const [status, setStatus] = useState<User['status']>(user?.status || 'active');
   const [phone, setPhone] = useState(user?.phone || '');
@@ -143,13 +143,14 @@ export const AdminUserEditor: React.FC<Props> = ({ user, onClose }) => {
             <div>
               <label className={labelCls}>نقش *</label>
               <select value={role} onChange={(e) => setRole(e.target.value as UserRole)} disabled={isSelf} className={field}>
-                {ROLE_OPTIONS.map((r) => (
+                {(isNew ? ROLE_OPTIONS.filter((r) => r.value === 'social_deputy') : ROLE_OPTIONS).map((r) => (
                   <option key={r.value} value={r.value}>
                     {r.label}
                   </option>
                 ))}
               </select>
               {isSelf && <p className="text-[12px] text-slate-500 mt-1">نقش حساب خودتان قابل تغییر نیست.</p>}
+              {isNew && <p className="text-[12px] text-slate-500 mt-1">مسئول فنی فقط معاونت اجتماعی را تعیین می‌کند؛ بقیه حساب‌ها را هر سطح برای زیرمجموعه خودش می‌سازد.</p>}
             </div>
             <div>
               <label className={labelCls}>وضعیت</label>

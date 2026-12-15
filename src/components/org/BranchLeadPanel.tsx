@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, UserCog, Phone, Power } from 'lucide-react';
+import { Plus, UserCog, Phone, Power, Trash2 } from 'lucide-react';
 import { useAppStore, PASSWORD_MIN_LENGTH } from '../../store';
 import { nationalIdProblem, isValidIranMobile } from '../../utils/validators';
 
@@ -8,7 +8,7 @@ import { nationalIdProblem, isValidIranMobile } from '../../utils/validators';
  * حساب جدید ساخته می‌شود و (در صورت تمایل) مسئول قبلی غیرفعال می‌گردد.
  */
 export const BranchLeadPanel: React.FC = () => {
-  const { users, orgNodes, createUserAccount, updateUserProfile, updateOrgNode } = useAppStore();
+  const { users, orgNodes, createUserAccount, updateUserProfile, updateOrgNode, deleteUserAccount } = useAppStore();
   const leads = users.filter((u) => u.role === 'branch_lead');
   const branchNode = orgNodes.find((n) => n.type === 'branch');
 
@@ -63,6 +63,13 @@ export const BranchLeadPanel: React.FC = () => {
     if (!r.success) alert(r.message);
   };
 
+  const remove = async (id: string, name: string) => {
+    if (!confirm(`حساب «${name}» به‌طور کامل حذف شود؟\nاین کار برگشت‌پذیر نیست. اگر فقط می‌خواهید دسترسی‌اش قطع شود، «غیرفعال کردن» را بزنید.`)) return;
+    const r = await deleteUserAccount(id);
+    if (!r.success) return alert(r.message);
+    if (branchNode?.managerId === id) updateOrgNode(branchNode.id, { managerId: undefined, managerName: '' });
+  };
+
   const input = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500';
 
   return (
@@ -109,6 +116,7 @@ export const BranchLeadPanel: React.FC = () => {
                     </p>
                   )}
                 </div>
+                <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={() => toggleStatus(u.id, active)}
                   className={`tap shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${
@@ -118,6 +126,14 @@ export const BranchLeadPanel: React.FC = () => {
                   <Power className="w-3.5 h-3.5" />
                   {active ? 'غیرفعال کردن' : 'فعال کردن'}
                 </button>
+                <button
+                  onClick={() => remove(u.id, u.fullName)}
+                  className="tap inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  حذف
+                </button>
+                </div>
               </div>
             );
           })}

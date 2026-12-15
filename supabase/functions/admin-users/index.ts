@@ -1,7 +1,8 @@
 // مدیریت حساب‌های کاربری (ساخت، ویرایش، تعیین رمز)
 // مجوزها (همان قوانین برنامه، با تابع پایگاه داده app_can_manage_account بررسی می‌شود):
-//   مدیر کل سامانه: همه نقش‌ها
-//   معاونت / شاخه دانش‌آموزی: حساب مدیران واحد
+//   مدیر کل سامانه (مسئول فنی): همه نقش‌ها (در رابط کاربری فقط معاونت اجتماعی)
+//   معاونت اجتماعی: مسئول شاخه دانش‌آموزی و مدیران واحد
+//   مسئول شاخه دانش‌آموزی: حساب مدیران واحد
 //   مدیر واحد: حساب مربی، دانش‌آموز و ولیِ واحد خودش
 import {
   authEmail, callerClient, corsHeaders, fail, json, nationalIdProblem, normalizeMobile, normalizeNationalId,
@@ -110,6 +111,17 @@ Deno.serve(async (req) => {
   const targetUnit = await resolveUnit(t.role, t.unit_id, t.student_id, t.parent_id);
   // تغییر حساب خود کاربر (عکس، تلفن) از مسیر app_update_own_profile انجام می‌شود، نه اینجا
   if (!(await canManage(t.role, targetUnit))) return fail('شما مجاز به تغییر این حساب نیستید.', 403);
+
+  // ---------- حذف حساب ----------
+  // فایل‌های بارگذاری‌شده توسط این حساب (مثل کتابخانه) به حذف‌کننده منتقل می‌شوند تا از بین نروند
+  if (action === 'delete') {
+    if (t.id === me.id) return fail('نمی‌توانید حساب خودتان را حذف کنید.');
+    await admin.from('app_files').update({ owner_id: me.id }).eq('owner_id', t.id);
+    const { error: delErr } = await admin.from('app_users').delete().eq('id', t.id);
+    if (delErr) return fail('حذف حساب ناموفق بود: ' + delErr.message, 500);
+    if (t.auth_id) await admin.auth.admin.deleteUser(t.auth_id);
+    return json({ success: true, message: 'حساب کاربری حذف شد.' });
+  }
 
   if (action === 'update') {
     const u = (body.updates && typeof body.updates === 'object' ? body.updates : {}) as Record<string, unknown>;

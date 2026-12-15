@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { StudentProfileView } from './StudentProfileView';
 import { StudentAccountsModal } from '../components/common/StudentAccountsModal';
+import { StudentWithdrawModal } from '../components/students/StudentWithdrawModal';
 import { GroupGrid, DrillBack, ExpandableCard, DetailRow, InitialAvatar, EmptyBox, SearchBox, DrillGroup } from '../components/common/DrillDown';
 
 export const StudentsView: React.FC = () => {
@@ -71,6 +72,7 @@ export const StudentsView: React.FC = () => {
   const [createError, setCreateError] = useState('');
   const [selectedStudentForEnrollment, setSelectedStudentForEnrollment] = useState<Student | null>(null);
   const [selectedStudentForTransfer, setSelectedStudentForTransfer] = useState<Student | null>(null);
+  const [withdrawFor, setWithdrawFor] = useState<Student | null>(null);
 
   // Form states for Add Student
   const [fullName, setFullName] = useState('');
@@ -645,7 +647,9 @@ export const StudentsView: React.FC = () => {
                     title={std.fullName}
                     subtitle={`${std.gender === 'male' ? 'پسر' : 'دختر'} · ${std.unitName}`}
                     badge={
-                      hasAbsenceAlert ? (
+                      std.status === 'withdrawn' ? (
+                        <span className="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 text-[11px] font-bold shrink-0">اخراجی</span>
+                      ) : hasAbsenceAlert ? (
                         <span title="بیش از ۳ غیبت" className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[11px] font-bold shrink-0">
                           <AlertTriangle className="w-3 h-3" />
                           غیبت
@@ -709,6 +713,14 @@ export const StudentsView: React.FC = () => {
                         >
                           <KeyRound className="w-3.5 h-3.5" />
                           حساب کاربری
+                        </button>
+                        <button
+                          onClick={() => setWithdrawFor(std)}
+                          className={`tap inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-bold ${
+                            std.status === 'withdrawn' ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
+                          }`}
+                        >
+                          {std.status === 'withdrawn' ? 'بازگرداندن' : 'حکم اخراج'}
                         </button>
                       </div>
                     )}
@@ -1051,6 +1063,7 @@ export const StudentsView: React.FC = () => {
           </div>
         </div>
       )}
+      {withdrawFor && <StudentWithdrawModal student={withdrawFor} onClose={() => setWithdrawFor(null)} />}
       {accountsFor && <StudentAccountsModal student={accountsFor} onClose={() => setAccountsFor(null)} />}
     </div>
   );

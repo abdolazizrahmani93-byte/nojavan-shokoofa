@@ -87,6 +87,8 @@ export interface Student {
   parentPhone: string;
   enrolledClassIds: string[];
   status: 'active' | 'transferred' | 'withdrawn';
+  /** حکم اخراج / غیرفعال‌سازی توسط مدیر واحد */
+  withdrawal?: { date: string; reason: string; byName: string };
   avatar?: string;
   totalAbsences: number;
   excusedAbsences: number;

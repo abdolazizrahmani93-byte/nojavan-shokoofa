@@ -352,6 +352,8 @@ interface AppStoreContextType {
   confirmFeePayment: (feeId: string, paymentId: string, approve: boolean) => void;
   deleteOrgNode: (id: string) => void;
   updateUserCredentials: (userId: string, newUsername?: string, newPassword?: string) => Promise<{ success: boolean; message: string }>;
+  /** حذف کامل حساب کاربری (طبق سلسله‌مراتب مجوزها) */
+  deleteUserAccount: (userId: string) => Promise<{ success: boolean; message: string }>;
   updateUserProfile: (userId: string, updates: Partial<User>) => Promise<{ success: boolean; message: string }>;
 
   // حالت سرور
@@ -3245,6 +3247,20 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return { success: res.success, message: res.message, username: res.username };
   };
 
+  const deleteUserAccount = async (userId: string): Promise<{ success: boolean; message: string }> => {
+    if (userId === currentUser.id) return { success: false, message: 'نمی‌توانید حساب خودتان را حذف کنید.' };
+    if (DEMO) {
+      setUsers((prev) => prev.filter((u) => u.id !== userId));
+      return { success: true, message: 'حساب کاربری حذف شد.' };
+    }
+    const res = await serverApi.adminDeleteUser(userId);
+    if (res.success) {
+      setUsers((prev) => prev.filter((u) => u.id !== userId));
+      void refreshUsers();
+    }
+    return { success: res.success, message: res.message };
+  };
+
   const updateUserCredentials = async (userId: string, newUsername?: string, newPassword?: string): Promise<{ success: boolean; message: string }> => {
     if (DEMO) {
       demoUpdateUserCredentials(userId, newUsername, newPassword);
@@ -3357,6 +3373,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         confirmFeePayment,
         deleteOrgNode,
         updateUserCredentials,
+        deleteUserAccount,
         updateUserProfile,
         changeOwnPasswordWithCurrent,
         isServerMode: !DEMO,

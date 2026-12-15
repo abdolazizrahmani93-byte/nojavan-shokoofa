@@ -198,6 +198,8 @@ export const serverApi = {
 
   adminUpdateUser: (userId: string, updates: Partial<User>) => invoke<{ user?: User }>('admin-users', { action: 'update', userId, updates }),
 
+  adminDeleteUser: (userId: string) => invoke('admin-users', { action: 'delete', userId }),
+
   adminSetCredentials: (userId: string, nationalId?: string, password?: string) =>
     invoke<{ user?: User }>('admin-users', { action: 'set_credentials', userId, nationalId, password }),
 
