@@ -51,7 +51,10 @@ export interface OrgNode {
   managerId?: string;
   managerName?: string;
   province?: string;
+  /** شهرستان */
   city?: string;
+  /** شهر یا روستا */
+  locality?: string;
   address?: string;
   contactPhone?: string;
   studentCount?: number;

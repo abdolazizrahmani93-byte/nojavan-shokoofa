@@ -8,6 +8,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PageIcon } from '../components/common/PageKit';
 import { useAppStore } from '../store';
 import { SelectWithOther } from '../components/common/SelectWithOther';
+import { AddressPicker } from '../components/common/AddressPicker';
 import { DEFAULT_CITY, DEFAULT_PROVINCE } from '../data/defaultOptionLists';
 import { OrgNode, OrgNodeType } from '../types';
 import {
@@ -54,6 +55,7 @@ export const OrgStructureView: React.FC = () => {
   const [managerName, setManagerName] = useState('');
   const [province, setProvince] = useState(DEFAULT_PROVINCE);
   const [city, setCity] = useState(DEFAULT_CITY);
+  const [locality, setLocality] = useState('');
   const [address, setAddress] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [notes, setNotes] = useState('');
@@ -129,6 +131,7 @@ export const OrgStructureView: React.FC = () => {
     setManagerName('');
     setProvince(DEFAULT_PROVINCE);
     setCity(DEFAULT_CITY);
+    setLocality('');
     setAddress('');
     setContactPhone('');
     setNotes('');
@@ -151,6 +154,7 @@ export const OrgStructureView: React.FC = () => {
     setManagerName(node.managerName || '');
     setProvince(node.province || '');
     setCity(node.city || '');
+    setLocality(node.locality || '');
     setAddress(node.address || '');
     setContactPhone(node.contactPhone || '');
     setNotes(node.notes || '');
@@ -217,6 +221,7 @@ export const OrgStructureView: React.FC = () => {
         managerName: newManagerId ? newManagerName : isUnit ? editingNode.managerName : managerName,
         province,
         city,
+        locality,
         address,
         contactPhone,
         notes,
@@ -241,6 +246,7 @@ export const OrgStructureView: React.FC = () => {
         managerName: newManagerName,
         province,
         city,
+        locality,
         address,
         contactPhone,
         studentCount: 0,
@@ -370,7 +376,7 @@ export const OrgStructureView: React.FC = () => {
                   <DetailRow label="موقعیت">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                      {node.province} - {node.city}
+                      {[node.province, node.city, node.locality].filter(Boolean).join(' - ')}
                     </span>
                   </DetailRow>
                 )}
@@ -620,20 +626,14 @@ export const OrgStructureView: React.FC = () => {
                 <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5">{formError}</p>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">استان</label>
-                  <SelectWithOther
-                    value={province}
-                    onChange={setProvince}
-                    options={[{ value: DEFAULT_PROVINCE, label: DEFAULT_PROVINCE }]}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">شهرستان</label>
-                  <SelectWithOther value={city} onChange={setCity} options={optionLists.cities} />
-                </div>
-              </div>
+              <AddressPicker
+                value={{ province, county: city, locality }}
+                onChange={(v) => {
+                  setProvince(v.province);
+                  setCity(v.county);
+                  setLocality(v.locality);
+                }}
+              />
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">نشانی پستی دقیق</label>

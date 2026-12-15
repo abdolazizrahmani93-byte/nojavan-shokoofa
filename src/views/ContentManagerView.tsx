@@ -527,7 +527,8 @@ const OptionListCard: React.FC<{ listKey: OptionListKey }> = ({ listKey }) => {
 
 const OptionListsTab: React.FC = () => (
   <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-    {(Object.keys(OPTION_LIST_META) as OptionListKey[]).map((k) => (
+    {/* شهرستان‌ها دیگر فهرست دستی ندارند؛ تقسیمات کامل کشوری در انتخاب نشانی هست */}
+    {(Object.keys(OPTION_LIST_META) as OptionListKey[]).filter((k) => k !== 'cities').map((k) => (
       <OptionListCard key={k} listKey={k} />
     ))}
   </div>

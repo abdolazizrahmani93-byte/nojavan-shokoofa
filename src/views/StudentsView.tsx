@@ -42,6 +42,7 @@ import {
 import { StudentProfileView } from './StudentProfileView';
 import { StudentAccountsModal } from '../components/common/StudentAccountsModal';
 import { StudentWithdrawModal } from '../components/students/StudentWithdrawModal';
+import { AddressPicker } from '../components/common/AddressPicker';
 import { GroupGrid, DrillBack, ExpandableCard, DetailRow, InitialAvatar, EmptyBox, SearchBox, DrillGroup } from '../components/common/DrillDown';
 
 export const StudentsView: React.FC = () => {
@@ -83,6 +84,8 @@ export const StudentsView: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [addrCity, setAddrCity] = useState(DEFAULT_CITY);
+  const [addrProvince, setAddrProvince] = useState(DEFAULT_PROVINCE);
+  const [addrLocality, setAddrLocality] = useState('');
   const [unitId, setUnitId] = useState(orgNodes.find((n) => n.type === 'unit')?.id || '');
   const [fatherName, setFatherName] = useState('');
   const [fatherNationalId, setFatherNationalId] = useState('');
@@ -463,6 +466,8 @@ export const StudentsView: React.FC = () => {
     setPhone('');
     setAddress('');
     setAddrCity(DEFAULT_CITY);
+    setAddrProvince(DEFAULT_PROVINCE);
+    setAddrLocality('');
     setUnitId(unitsList[0]?.id || '');
     setFatherName('');
     setFatherNationalId('');
@@ -535,7 +540,7 @@ export const StudentsView: React.FC = () => {
           gender,
           birthDate,
           phone,
-          address: [DEFAULT_PROVINCE, addrCity, address.trim()].filter(Boolean).join('، '),
+          address: [addrProvince, addrCity, addrLocality, address.trim()].filter(Boolean).join('، '),
           unitId,
           unitName: targetUnit ? targetUnit.title : 'واحد نامشخص',
           academicYearId: selectedAcademicYearId,
@@ -899,9 +904,16 @@ export const StudentsView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">نشانی منزل (استان {DEFAULT_PROVINCE})</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <SelectWithOther value={addrCity} onChange={setAddrCity} options={optionLists.cities} />
+                <p className="text-xs font-bold text-slate-800 mb-2">نشانی منزل</p>
+                <AddressPicker
+                  value={{ province: addrProvince, county: addrCity, locality: addrLocality }}
+                  onChange={(v) => {
+                    setAddrProvince(v.province);
+                    setAddrCity(v.county);
+                    setAddrLocality(v.locality);
+                  }}
+                />
+                <div className="mt-3">
                   <input
                     type="text"
                     value={address}
