@@ -1180,7 +1180,9 @@ declare c public.app_ctx := app_current_ctx();
 begin
   if c.me is null then return false; end if;
   if c.role = 'system_admin' then return true; end if;
-  if c.role in ('social_deputy','branch_lead') then return p_target_role = 'unit_manager'; end if;
+  -- معاونت اجتماعی: تعیین مسئول شاخه دانش‌آموزی و مدیران واحد؛ مسئول شاخه: مدیران واحد
+  if c.role = 'social_deputy' then return p_target_role in ('branch_lead','unit_manager'); end if;
+  if c.role = 'branch_lead' then return p_target_role = 'unit_manager'; end if;
   if c.role = 'unit_manager' then
     return p_target_role in ('coach','student','parent') and p_target_unit is not distinct from c.unit;
   end if;

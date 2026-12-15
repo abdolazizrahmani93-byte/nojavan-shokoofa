@@ -25,6 +25,7 @@ import {
   XCircle,
   FolderTree,
 } from 'lucide-react';
+import { BranchLeadPanel } from '../components/org/BranchLeadPanel';
 
 export const OrgStructureView: React.FC = () => {
   const {
@@ -351,6 +352,8 @@ export const OrgStructureView: React.FC = () => {
           </button>
         )}
       </div>
+
+      {currentUser.role === 'social_deputy' && <BranchLeadPanel />}
 
       {/* Tree Visualization Container */}
       <div>
