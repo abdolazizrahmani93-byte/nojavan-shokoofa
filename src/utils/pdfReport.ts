@@ -57,7 +57,8 @@ export interface PrintReportOptions {
 
 const C = { navy: '#0d2b5e', navy2: '#163d7a', teal: '#0f9b8e', green: '#1f9e69', gold: '#f2b632', ink: '#0f1f3a', mute: '#5b6b85', line: '#d9e2ef', soft: '#f3f7fc', mint: '#e8f7f1' };
 
-const origin = () => (typeof location !== 'undefined' ? location.origin : '');
+const origin = () =>
+  typeof location !== 'undefined' ? new URL(import.meta.env.BASE_URL, location.href).href.replace(/\/$/, '') : '';
 export const logoUrl = () => getDocTemplate().customLogo || `${origin()}/icons/icon-512.png?v=2`;
 
 /** رنگ‌های قالب از تنظیمات مدیر */

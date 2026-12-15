@@ -1,7 +1,9 @@
 /* سرویس‌ورکر ساده: باز شدن سریع برنامه و نمایش صفحه‌ی اصلی هنگام قطع اینترنت.
    فقط فایل‌های همین سایت ذخیره می‌شوند؛ فونت‌ها، ایمیل و ... دست‌نخورده می‌مانند. */
-const CACHE = 'nojavan-shokoofa-v19';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png'];
+const CACHE = 'nojavan-shokoofa-v21';
+// مسیرها نسبت به محل سرویس‌ورکر (برای کار روی هر آدرسی، از جمله GitHub Pages)
+const ROOT = new URL('./', self.location).pathname;
+const SHELL = [ROOT, ROOT + 'manifest.webmanifest', ROOT + 'icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -29,10 +31,10 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/', copy));
+          caches.open(CACHE).then((c) => c.put(ROOT, copy));
           return res;
         })
-        .catch(() => caches.match('/'))
+        .catch(() => caches.match(ROOT))
     );
     return;
   }

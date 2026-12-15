@@ -237,7 +237,7 @@ export const LoginView: React.FC = () => {
       <div
         className="hidden lg:block lg:w-5/12 xl:w-[46%] relative bg-cover bg-no-repeat bg-center shrink-0 border-l border-slate-200/60"
         style={{
-          backgroundImage: `url('/assets/gate-entrance.jpg')`,
+          backgroundImage: `url('${import.meta.env.BASE_URL}assets/gate-entrance.jpg')`,
           backgroundPosition: 'center center',
           backgroundSize: 'cover',
         }}
@@ -259,7 +259,7 @@ export const LoginView: React.FC = () => {
           {/* 1-الف) گوشی و تبلت: عکس سردر مجتمع به‌عنوان پس‌زمینه سربرگ */}
           <div
             className="lg:hidden relative -mx-4 -mt-4 sm:mx-0 sm:mt-0 h-[380px] sm:h-[340px] rounded-b-[2rem] sm:rounded-3xl overflow-hidden bg-cover shadow-lg"
-            style={{ backgroundImage: `url('/assets/gate-entrance.jpg')`, backgroundPosition: 'center 12%' }}
+            style={{ backgroundImage: `url('${import.meta.env.BASE_URL}assets/gate-entrance.jpg')`, backgroundPosition: 'center 12%' }}
           >
             <div className="absolute inset-0 bg-gradient-to-t from-teal-950/95 via-teal-950/45 via-40% to-transparent to-75%" />
             <div className="absolute inset-x-0 bottom-0 px-5 pb-5 text-center flex flex-col items-center text-white">
