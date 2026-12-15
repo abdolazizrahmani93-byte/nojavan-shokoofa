@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { uid } from '../utils/uid';
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import {
   User,
@@ -721,7 +722,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     // در حالت سرور، گزارش عملیات را خود سرور برای هر ذخیره ثبت می‌کند
     if (!DEMO) return;
     const newLog: AuditLog = {
-      id: `log_${Date.now()}`,
+      id: `log_${uid()}`,
       action,
       performedBy: currentUser.fullName,
       userRole: currentUser.role,
@@ -734,7 +735,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addStudent = (data: Omit<Student, 'id' | 'totalAbsences' | 'excusedAbsences'>): Student => {
-    const newId = `std_${Date.now()}`;
+    const newId = `std_${uid()}`;
     const newStudent: Student = {
       ...data,
       id: newId,
@@ -773,7 +774,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return { success: true, message: 'تغییرات ذخیره شد.' };
     }
     const item: CoachActivity = {
-      id: `act_${Date.now()}`,
+      id: `act_${uid()}`,
       coachId: myCoachRecord()?.id || currentUser.coachId || '',
       coachUserId: currentUser.id,
       coachName: currentUser.fullName,
@@ -827,7 +828,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const registerStudentWithFather: AppStoreContextType['registerStudentWithFather'] = async (data, father) => {
     const nid = normalizeNationalId(father.nationalId);
     const existing = parents.find((p) => normalizeNationalId(p.nationalId || '') === nid);
-    const parentId = existing?.id || `par_${Date.now()}`;
+    const parentId = existing?.id || `par_${uid()}`;
     const student = addStudent({ ...data, parentId, parentName: father.fullName.trim(), parentPhone: father.phone.trim() });
     if (existing) {
       setParents((prev) =>
@@ -943,7 +944,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addClass = (data: Omit<ClassRoom, 'id' | 'enrolledStudentIds'>): ClassRoom => {
-    const newId = `cls_${Date.now()}`;
+    const newId = `cls_${uid()}`;
     const newClass: ClassRoom = {
       ...data,
       id: newId,
@@ -971,7 +972,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addCoach = (data: Omit<Coach, 'id'>): Coach => {
-    const newId = `coach_${Date.now()}`;
+    const newId = `coach_${uid()}`;
     const newCoach: Coach = { ...data, id: newId };
     setCoaches((prev) => [newCoach, ...prev]);
     logAudit('ثبت مربی جدید', 'Coach', newId, `افزودن ${data.fullName} با تخصص ${data.specialty}`);
@@ -984,7 +985,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addSession = (data: Omit<ClassSession, 'id'>): ClassSession => {
-    const newId = `ses_${Date.now()}`;
+    const newId = `ses_${uid()}`;
     const newSession: ClassSession = { ...data, id: newId };
     setSessions((prev) => [newSession, ...prev]);
     logAudit('تعریف جلسه جدید', 'ClassSession', newId, `جلسه ${data.sessionNumber} برای ${data.classTitle}`);
@@ -1065,7 +1066,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (DEMO && crossing.length) {
       const nowIso = new Date().toISOString();
       const alerts: NotificationItem[] = crossing.map((std) => ({
-        id: `notif_auto_abs_${std.id}_${Date.now()}`,
+        id: `notif_auto_abs_${std.id}_${uid()}`,
         title: `هشدار عبور از سقف غیبت: ${std.fullName}`,
         message: `دانش‌آموز ${std.fullName} به ${countsFor(std.id).unexcused} جلسه غیبت غیرموجه رسیده است. هماهنگی با ولی لازم است.`,
         type: 'absence_alert',
@@ -1092,7 +1093,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addAssignment = (data: Omit<Assignment, 'id' | 'submissions'>): Assignment => {
-    const newId = `asg_${Date.now()}`;
+    const newId = `asg_${uid()}`;
     const newAsg: Assignment = { ...data, id: newId, submissions: [] };
     setAssignments((prev) => [newAsg, ...prev]);
     logAudit('تعریف تکلیف جدید', 'Assignment', newId, `${data.title} برای کلاس ${data.classTitle}`);
@@ -1165,7 +1166,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addExam = (data: Omit<Exam, 'id' | 'results'>): Exam => {
-    const newId = `ex_${Date.now()}`;
+    const newId = `ex_${uid()}`;
     const newExam: Exam = { ...data, id: newId, results: [] };
     setExams((prev) => [newExam, ...prev]);
     logAudit('طراحی آزمون جدید', 'Exam', newId, `${data.title} برای کلاس ${data.classTitle}`);
@@ -1227,7 +1228,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         : 19;
 
     const newRc: ReportCard = {
-      id: `rc_${studentId}_${academicYearId}_${Date.now()}`,
+      id: `rc_${studentId}_${academicYearId}_${uid()}`,
       studentId,
       studentName: student.fullName,
       academicYearId,
@@ -1269,7 +1270,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addOrgNode = (node: Omit<OrgNode, 'id'>): OrgNode => {
-    const newId = `node_${Date.now()}`;
+    const newId = `node_${uid()}`;
     const newNode: OrgNode = { ...node, id: newId };
     setOrgNodes((prev) => [...prev, newNode]);
     logAudit('ایجاد بخش جدید در ساختار سازمانی', 'OrgNode', newId, `${node.title} (${node.type})`);
@@ -1288,7 +1289,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addAcademicYear = (year: Omit<AcademicYear, 'id'>): AcademicYear => {
-    const newId = `year_${Date.now()}`;
+    const newId = `year_${uid()}`;
     const newYear: AcademicYear = { ...year, id: newId };
     setAcademicYears((prev) => [newYear, ...prev]);
     logAudit('تعریف سال تحصیلی جدید', 'AcademicYear', newId, `سال تحصیلی ${year.title}`);
@@ -1308,7 +1309,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addInspectionVisit = (visit: Omit<InspectionVisit, 'id'>): InspectionVisit => {
-    const newId = `insp_${Date.now()}`;
+    const newId = `insp_${uid()}`;
     const newVisit: InspectionVisit = { ...visit, id: newId };
     setInspections((prev) => [newVisit, ...prev]);
     logAudit('ثبت بازدید نظارتی و ارزیابی', 'InspectionVisit', newId, `بازدید از واحد ${visit.unitName}`);
@@ -1336,7 +1337,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addFinancialRecord = (record: Omit<FinancialRecord, 'id' | 'recordedBy'>): FinancialRecord => {
-    const newId = `fin_${Date.now()}`;
+    const newId = `fin_${uid()}`;
     const newRec: FinancialRecord = {
       ...record,
       id: newId,
@@ -1353,7 +1354,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addEvent = (event: Omit<EventItem, 'id' | 'registeredStudentIds'>): EventItem => {
-    const newId = `evt_${Date.now()}`;
+    const newId = `evt_${uid()}`;
     const newEvent: EventItem = { ...event, id: newId, registeredStudentIds: [] };
     setEvents((prev) => [newEvent, ...prev]);
 
@@ -1406,7 +1407,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const uploadLibraryResource = (
     resource: Omit<LibraryResource, 'id' | 'downloadsCount' | 'uploadDate'>
   ): LibraryResource => {
-    const newId = `lib_${Date.now()}`;
+    const newId = `lib_${uid()}`;
     const newRes: LibraryResource = {
       ...resource,
       id: newId,
@@ -1605,7 +1606,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addStaffMeeting = (meeting: Omit<StaffMeeting, 'id' | 'createdAt'>): StaffMeeting => {
-    const newId = `meet_${Date.now()}`;
+    const newId = `meet_${uid()}`;
     const newMeeting: StaffMeeting = {
       ...meeting,
       id: newId,
@@ -1683,7 +1684,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addTrainingWorkshop = (workshop: Omit<TrainingWorkshop, 'id' | 'createdAt'>): TrainingWorkshop => {
-    const newId = `ws_${Date.now()}`;
+    const newId = `ws_${uid()}`;
     const newWs: TrainingWorkshop = {
       ...workshop,
       id: newId,
@@ -1745,7 +1746,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const issueStudentCertificate = (cert: Omit<CertificateRecord, 'id'>): CertificateRecord => {
-    const newId = `cert_${Date.now()}`;
+    const newId = `cert_${uid()}`;
     const newCert: CertificateRecord = { ...cert, id: newId };
     setCertificates((prev) => [newCert, ...prev]);
     logAudit('ثبت و صدور مدرک تحصیلی/گواهی', 'CertificateRecord', newId, `برای ${cert.studentName} - ${cert.certificateTitle}`);
@@ -1824,7 +1825,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const addAlbum = (album: Omit<GalleryAlbum, 'id'>): GalleryAlbum => {
-    const newId = `alb_${Date.now()}`;
+    const newId = `alb_${uid()}`;
     const newAlbum: GalleryAlbum = { ...album, id: newId };
     setAlbums((prev) => [newAlbum, ...prev]);
     logAudit('ثبت آلبوم گالری جدید', 'GalleryAlbum', newId, `${album.title} (واحد: ${album.unitName})`);
@@ -1922,7 +1923,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setSyncError('در حالت سرور، اعلان‌ها فقط از صفحه «اعلان‌ها» ارسال می‌شوند.');
       return;
     }
-    const rec = record.id ? record : { ...record, id: `adm_${Date.now()}` };
+    const rec = record.id ? record : { ...record, id: `adm_${uid()}` };
     let isNew = false;
     setter((prev: any[]) => {
       if (prev.some((r) => r.id === rec.id)) {
@@ -2011,7 +2012,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   ) => {
     const rec: BehaviorRecord = {
       ...data,
-      id: `beh_${Date.now()}`,
+      id: `beh_${uid()}`,
       createdAt: Date.now(),
       recordedById: currentUser.id,
       recordedByName: currentUser.fullName,
@@ -2050,7 +2051,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     const idx = cls.coachIds.indexOf(data.coachId);
     const rec: CoachAttendanceRecord = {
-      id: `cab_${Date.now()}`,
+      id: `cab_${uid()}`,
       sessionId: '',
       classId: cls.id,
       classTitle: cls.title,
@@ -2208,7 +2209,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       runFamilyAction(serverApi.addFeePayment(feeId, payment as unknown as Record<string, unknown>));
       return { success: true, message: 'پرداخت ثبت شد و منتظر تأیید مدیر واحد است.' };
     }
-    const p: FeePayment = { ...payment, ...(isParentOfFeeStudent ? { status: 'pending' as const } : {}), id: `pay_${Date.now()}` };
+    const p: FeePayment = { ...payment, ...(isParentOfFeeStudent ? { status: 'pending' as const } : {}), id: `pay_${uid()}` };
     setStudentFees((prev) => prev.map((f) => (f.id === feeId ? { ...f, payments: [...f.payments, p] } : f)));
     logAudit('ثبت پرداخت شهریه', 'StudentFee', feeId, `پرداخت ${payment.amount.toLocaleString()} تومان برای ${fee.studentName}`);
     return { success: true, message: 'پرداخت ثبت شد.' };
@@ -2630,7 +2631,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
 
     const newUser: User = {
-      id: `user_${data.role}_${Date.now()}`,
+      id: `user_${data.role}_${uid()}`,
       name: data.fullName,
       fullName: data.fullName,
       role: data.role,
@@ -2722,9 +2723,9 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const unit = orgNodes.find((n) => n.id === data.unitId);
     const unitName = unit ? unit.title : 'واحد نوجوان';
-    const newStudentId = `std_${Date.now()}`;
-    const newParentId = `par_${Date.now()}`;
-    const newUserId = `user_std_${Date.now()}`;
+    const newStudentId = `std_${uid()}`;
+    const newParentId = `par_${uid()}`;
+    const newUserId = `user_std_${uid()}`;
     // Registration validation guarantees an explicitly supplied password; never assign a public default.
     const password = data.password!;
 
@@ -2802,7 +2803,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         dueDate: today,
         payments: [
           {
-            id: `pay_${Date.now()}`,
+            id: `pay_${uid()}`,
             amount: feeCfg.amount,
             date: today,
             method: payment.method === 'online' ? 'پرداخت آنلاین' : 'کارت‌به‌کارت',

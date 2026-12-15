@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { uid } from '../utils/uid';
 import { todayJalaliText } from '../utils/dates';
 import { JalaliDateInput } from '../components/common/JalaliDateInput';
 import { GroupGrid, DrillBack, ExpandableCard, EmptyBox } from '../components/common/DrillDown';
@@ -71,7 +72,7 @@ export const GalleryView: React.FC = () => {
       date: albumDate,
       photos: [
         {
-          id: `p_${Date.now()}`,
+          id: `p_${uid()}`,
           caption: initialPhotoCaption || albumTitle,
           url: initialPhotoUrl,
         },
@@ -88,7 +89,7 @@ export const GalleryView: React.FC = () => {
     if (!targetAlbumIdForPhoto || !newPhotoUrl.trim()) return;
 
     addPhotoToAlbum(targetAlbumIdForPhoto, {
-      id: `p_${Date.now()}`,
+      id: `p_${uid()}`,
       caption: newPhotoCaption || 'تصویر فعالیت',
       url: newPhotoUrl,
     });

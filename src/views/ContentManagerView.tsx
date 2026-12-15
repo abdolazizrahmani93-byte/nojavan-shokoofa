@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { uid } from '../utils/uid';
 import React, { useMemo, useState } from 'react';
 import { useAppStore } from '../store';
 import { DocTemplateEditor } from '../components/common/DocTemplateEditor';
@@ -442,7 +443,7 @@ const OptionListCard: React.FC<{ listKey: OptionListKey }> = ({ listKey }) => {
   const addItem = () => {
     const label = newLabel.trim();
     if (!label) return;
-    const value = valueEqualsLabel ? label : `custom_${Date.now()}`;
+    const value = valueEqualsLabel ? label : `custom_${uid()}`;
     if (items.some((i) => i.value === value)) return;
     setItems([...items, { value, label }]);
     setNewLabel('');

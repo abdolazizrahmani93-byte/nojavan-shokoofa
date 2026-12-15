@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { uid } from '../utils/uid';
 import { todayJalaliText } from '../utils/dates';
 import { canExportReports } from '../utils/exportAccess';
 import { JalaliDateInput } from '../components/common/JalaliDateInput';
@@ -93,7 +94,7 @@ export const InspectionsView: React.FC = () => {
     const correctiveActions: CorrectiveAction[] = correctiveTitle.trim()
       ? [
           {
-            id: `ca_${Date.now()}`,
+            id: `ca_${uid()}`,
             title: correctiveTitle,
             assignedTo: correctiveAssignee,
             dueDate: correctiveDueDate,

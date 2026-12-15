@@ -91,7 +91,14 @@ export const OrgStructureView: React.FC = () => {
   useEffect(() => {
     // فقط پس از دریافت کامل اطلاعات از سرور (تا گره تکراری ساخته نشود)
     if (seeded.current || !canManage || !syncStatus.lastSyncAt) return;
-    if (deputyNode && branchNode) return;
+    if (deputyNode && branchNode) {
+      // ترمیم: شاخه همیشه زیر معاونت است
+      if (branchNode.parentId !== deputyNode.id) {
+        seeded.current = true;
+        updateOrgNode(branchNode.id, { parentId: deputyNode.id });
+      }
+      return;
+    }
     seeded.current = true;
     const deputy =
       deputyNode ||
@@ -294,7 +301,9 @@ export const OrgStructureView: React.FC = () => {
   // درخت مرحله‌ای: هر گره فقط نام و نوع؛ مشخصات با «مشخصات کامل»؛ زیرمجموعه‌ها با دکمه جدا باز می‌شوند
   const toggleNode = (id: string) => setOpenNodes((o) => ({ ...o, [id]: !o[id] }));
   const renderTree = (nodeId: string | null = null, depth = 0) => {
-    const children = orgNodes.filter((n) => n.parentId === nodeId);
+    // ریشه‌ها: بدون بالادست، یا بالادستِ نامعتبر (حذف‌شده یا خودش) تا هیچ بخشی از دید پنهان نماند
+    const isRoot = (n: OrgNode) => !n.parentId || n.parentId === n.id || !orgNodes.some((x) => x.id === n.parentId);
+    const children = orgNodes.filter((n) => (nodeId === null ? isRoot(n) : n.parentId === nodeId && n.id !== nodeId));
     if (children.length === 0) return null;
 
     return (
