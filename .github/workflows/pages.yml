@@ -24,9 +24,12 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      # اگر نام مخزن به github.io ختم شود سایت در ریشه آدرس است، وگرنه زیر نام مخزن
+      - name: تعیین مسیر پایه
+        run: |
+          NAME="${{ github.event.repository.name }}"
+          case "$NAME" in *.github.io) echo "VITE_BASE=/" >> "$GITHUB_ENV" ;; *) echo "VITE_BASE=/$NAME/" >> "$GITHUB_ENV" ;; esac
       - run: npm run build
-        env:
-          VITE_BASE: /${{ github.event.repository.name }}/
       # برای باز شدن درست صفحه‌ها در صورت رفرش
       - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
